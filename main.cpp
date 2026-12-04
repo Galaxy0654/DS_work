@@ -1,5 +1,8 @@
 #include <graphics.h>
 #include <unordered_map>
+#include <random>
+#include <algorithm>
+#include <utility>
 #include <cwchar>
 
 #include "difficulty_setting.hpp"
@@ -12,6 +15,7 @@ bool valid_select(int &x, int &y){
     y/=grid_y;
     return x>=0 && y>=0 && x<board_x && y<board_y;
 }
+
 //插旗or取消插旗
 void set_flag(int x, int y){
     if (board[x][y].flagged){
@@ -23,14 +27,12 @@ void set_flag(int x, int y){
         putimage(board[x][y].x,board[x][y].y,flag_image);
     }
 }
-//判定点击方格结果
+
+//点击方格结果
 void click_grid(int x, int y){
 
 }
-//初始化棋盘
-void init_board(int x, int y){
 
-}
 //点开第一个方格后，初始化棋盘
 void first_click(){
     int dx,dy;   //记录鼠标选择了哪个方格，x，y
@@ -43,7 +45,7 @@ void first_click(){
                 //如果是点下鼠标左键
                 if (message.is_down() && message.is_left() && valid_select(dx,dy)) {
                     if(!board[dx][dy].flagged){  //如果已插旗，则无反应
-                        init_board(dx,dy);
+                        break;
                     }
                 }
                 //如果是点下鼠标右键，插旗
@@ -56,8 +58,38 @@ void first_click(){
         delay_fps(120);
     }
 
+    //随机产生地雷
+    vector<array<int,2>> bombs;
+    for (int i = 0; i < board_x; ++i) {
+        for (int j = 0; j < board_y; ++j) {
+            if(i!=dx && j!=dy){ //排除第一个翻开的格子
+                bombs.push_back({i,j});
+            }
+        }
+    }
+
+    //将剩余格子打乱排序，选取前total_bombs个
+    random_device rd;
+    mt19937 gen(rd());
+    std::shuffle(bombs.begin(), bombs.end(), gen);
+
+    //将该方格设为地雷，周围8个格子的surrounding_bombs+1
+    for(int i=0;i<total_bombs;i++){
+        int bombx=bombs[i][0],bomby=bombs[i][1];
+        board[bombx][bomby].is_bomb=true;
+        for (int j = -1; j < 2; ++j) {
+            for (int k = -1; k < 2; ++k) {
+                if((j!=0 || k!=0) && bombx+j>=0 && bombx+j<board_x && bomby+k>=0 && bomby+k<board_y){
+                    board[bombx+j][bomby+k].surrounding_bombs++;
+                }
+            }
+        }
+    }
+
+    //点开第一个格子，正式开始游戏
+    click_grid(dx,dy);
 }
-void new_game(){
+bool new_game(){
     difficulty_setting();
     draw_board();
     first_click();
@@ -71,20 +103,25 @@ void new_game(){
             if(dx>=0 && dy>=0){
                 //如果是点下鼠标左键
                 if (message.is_down() && message.is_left() && valid_select(dx,dy)) {
-                    if(!board[dx][dy].flagged){  //如果已插旗，无反应
+                    if(!board[dx][dy].flagged){  //没插旗才能翻开，不然锁定
                         click_grid(dx,dy);
                     }
-                    
+                }
+                //如果是点下鼠标右键，插旗或取消插旗
+                else if (message.is_down() && message.is_right() && valid_select(dx,dy)) {
+                    set_flag(dx,dy);
                 }
             }
         }
 
         delay_fps(120);
     }
+    return false;
 }
 
 int main()
 {
+    //创建窗口，加载资源
     initgraph(window_width, window_height, INIT_RENDERMANUAL);
     setcaption(L"扫雷");
     if (!load_images()) {
@@ -98,22 +135,8 @@ int main()
     }
     setbkcolor(EGERGB(192,192,192));
 
-
-    settextcolor(BLACK);
-    set_ui_font(24);
-    new_game();
-    wchar_t summary[128] = {};
-    std::swprintf(
-        summary,
-        sizeof(summary) / sizeof(summary[0]),
-        L"棋盘：长 %d × 宽 %d    雷数：%d",
-        board_x,
-        board_y,
-        total_bombs);
-    outtextxy(225, 285, summary);
-
-    delay_fps(60);
-    getch();
+    while(new_game());
+    
     release_images();
     closegraph();
     return 0;
