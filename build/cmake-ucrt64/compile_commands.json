@@ -1,0 +1,20 @@
+[
+{
+  "directory": "E:/DS_work/build/cmake-ucrt64",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -isystem E:/DS_work/ege/include -O3 -DNDEBUG -std=c++17 -o CMakeFiles\\hello_ege.dir\\examples\\hello_ege.cpp.obj -c E:\\DS_work\\examples\\hello_ege.cpp",
+  "file": "E:\\DS_work\\examples\\hello_ege.cpp",
+  "output": "CMakeFiles\\hello_ege.dir\\examples\\hello_ege.cpp.obj"
+},
+{
+  "directory": "E:/DS_work/build/cmake-ucrt64",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -isystem E:/DS_work/ege/include -O3 -DNDEBUG -std=c++17 -o CMakeFiles\\ege_smoke_test.dir\\tests\\ege_smoke_test.cpp.obj -c E:\\DS_work\\tests\\ege_smoke_test.cpp",
+  "file": "E:\\DS_work\\tests\\ege_smoke_test.cpp",
+  "output": "CMakeFiles\\ege_smoke_test.dir\\tests\\ege_smoke_test.cpp.obj"
+},
+{
+  "directory": "E:/DS_work/build/cmake-ucrt64",
+  "command": "C:\\msys64\\ucrt64\\bin\\g++.exe -IE:/DS_work/third_party/xege/3rdparty/ccap/include -isystem E:/DS_work/ege/include -O3 -DNDEBUG -std=c++17 -o CMakeFiles\\ccap_avx2_smoke_test.dir\\tests\\ccap_avx2_smoke_test.cpp.obj -c E:\\DS_work\\tests\\ccap_avx2_smoke_test.cpp",
+  "file": "E:\\DS_work\\tests\\ccap_avx2_smoke_test.cpp",
+  "output": "CMakeFiles\\ccap_avx2_smoke_test.dir\\tests\\ccap_avx2_smoke_test.cpp.obj"
+}
+]

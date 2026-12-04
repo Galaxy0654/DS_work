@@ -1,0 +1,7 @@
+# ninja log v6
+32	514	8178519983068576	CMakeFiles/ccap_avx2_smoke_test.dir/tests/ccap_avx2_smoke_test.cpp.obj	ded7ec1813ab7e9a
+518	870	8178519987930791	ccap_avx2_smoke_test.exe	e22511f8b87bc47e
+22	1211	8178519982968565	CMakeFiles/hello_ege.dir/examples/hello_ege.cpp.obj	4c70eac1f26013c6
+1214	1428	8178519994886800	hello_ege.exe	7b96c83c02d714b1
+27	1498	8178519983018561	CMakeFiles/ege_smoke_test.dir/tests/ege_smoke_test.cpp.obj	1a6f40ae5cb496cc
+1498	1842	8178519997736517	ege_smoke_test.exe	28339f888f6109d6

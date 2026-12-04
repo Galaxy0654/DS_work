@@ -1,0 +1,54 @@
+diff --git a/src/ccap_convert_avx2.cpp b/src/ccap_convert_avx2.cpp
+index 24ab45b..47618a8 100644
+--- a/src/ccap_convert_avx2.cpp
++++ b/src/ccap_convert_avx2.cpp
+@@ -132,7 +132,7 @@ AVX2_TARGET void colorShuffle_avx2(const uint8_t* src, int srcStride, uint8_t* d
+         dstStride = -dstStride;
+     }
+ 
+-    alignas(32) uint8_t shuffleData[32];
++    uint8_t shuffleData[32];
+     constexpr uint32_t inputPatchSize = inputChannels == 4 ? 8 : 10;
+     constexpr uint32_t outputPatchSize = outputChannels == 4 ? 8 : 10;
+     constexpr uint32_t patchSize = inputPatchSize < outputPatchSize ? inputPatchSize : outputPatchSize;
+@@ -176,7 +176,9 @@ AVX2_TARGET void colorShuffle_avx2(const uint8_t* src, int srcStride, uint8_t* d
+     __m256i shuffle256;                                        // = _mm256_load_si256((const __m256i*)shuffleData);
+     __m128i shuffle128;                                        // = _mm_load_si128((__m128i*)shuffleData);
+     if constexpr (inputChannels == 4 && outputChannels == 4) { // Only 4 -> 4 can use 256-bit AVX2 instructions
+-        shuffle256 = _mm256_load_si256((const __m256i*)shuffleData);
++        // GCC 8.1 for MinGW cannot guarantee 32-byte stack alignment.
++        // Unaligned AVX2 access is safe and avoids a hard-to-diagnose crash.
++        shuffle256 = _mm256_loadu_si256((const __m256i*)shuffleData);
+     } else {
+         shuffle128 = _mm_load_si128((__m128i*)shuffleData);
+     }
+@@ -547,10 +549,10 @@ AVX2_TARGET void _nv12ToRgbColor_avx2_imp(const uint8_t* srcY, int srcYStride, c
+             b = _mm256_max_epi16(zero, _mm256_min_epi16(b, maxv));
+ 
+             // Pack BGR24
+-            alignas(32) uint16_t b_arr[16], g_arr[16], r_arr[16];
+-            _mm256_store_si256((__m256i*)b_arr, b);
+-            _mm256_store_si256((__m256i*)g_arr, g);
+-            _mm256_store_si256((__m256i*)r_arr, r);
++            uint16_t b_arr[16], g_arr[16], r_arr[16];
++            _mm256_storeu_si256((__m256i*)b_arr, b);
++            _mm256_storeu_si256((__m256i*)g_arr, g);
++            _mm256_storeu_si256((__m256i*)r_arr, r);
+ 
+             for (int i = 0; i < 16; ++i) {
+                 if constexpr (isBGR) {
+@@ -839,10 +841,10 @@ AVX2_TARGET void _i420ToRgb_avx2_imp(const uint8_t* srcY, int srcYStride, const
+             b = _mm256_max_epi16(zero, _mm256_min_epi16(b, maxv));
+ 
+             // Pack BGR24
+-            alignas(32) uint16_t b_arr[16], g_arr[16], r_arr[16];
+-            _mm256_store_si256((__m256i*)b_arr, b);
+-            _mm256_store_si256((__m256i*)g_arr, g);
+-            _mm256_store_si256((__m256i*)r_arr, r);
++            uint16_t b_arr[16], g_arr[16], r_arr[16];
++            _mm256_storeu_si256((__m256i*)b_arr, b);
++            _mm256_storeu_si256((__m256i*)g_arr, g);
++            _mm256_storeu_si256((__m256i*)r_arr, r);
+ 
+             for (int i = 0; i < 16; ++i) {
+                 if constexpr (isBGR) {
