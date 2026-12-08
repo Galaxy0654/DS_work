@@ -8,16 +8,14 @@
 #include <cwctype>
 using namespace std;
 
-const int window_width = 1200;
-const int window_height = 800;
 inline int board_x = 9;
 inline int board_y = 9;
 inline int total_bombs = 10;
 
 namespace{
-constexpr int dOptionLeft = 420;
-constexpr int dOptionRight = 780;
-constexpr int dOptionTop = 300;
+constexpr int dOptionLeft = 270;
+constexpr int dOptionRight = 630;
+constexpr int dOptionTop = 150;
 constexpr int dOptionHeight = 64;
 constexpr int dOptionGap = 16;
 
@@ -34,22 +32,6 @@ inline constexpr DifficultyOption dOptions[] = {
     {L"专家", L"长 30 × 宽 16，99个雷"},
     {L"自定义", L"长最大 30，宽最大20"}
 };
-
-struct Grid{
-    bool is_bomb = false;       //是否为炸弹
-    bool flagged = false;       //是否已插旗
-    bool turned = false;        //是否已翻开
-    int surrounding_bombs = 0;  //周围炸弹数
-    int x = 0;                  //像素x坐标
-    int y = 0;                  //像素y坐标
-};
-
-//方格图标的尺寸
-constexpr int grid_x = 30;
-constexpr int grid_y = 30;
-
-// 棋盘，在难度选择后创建
-inline vector<vector<Grid>> board;
 
 //判断鼠标是否在某个坐标范围内
 inline bool point_in_rect(int x, int y, int left, int right, int top, int bottom)
@@ -70,13 +52,14 @@ inline bool read_integer(
     int& value)
 {
     wchar_t message[256] = {};
-    std::swprintf(
+    swprintf(
         message,
         sizeof(message) / sizeof(message[0]),
         L"%ls\n请输入 %d 到 %d 之间的整数。",
         prompt,
         minimum,
-        maximum);
+        maximum
+    );
 
     while (is_run()) {
         wchar_t buffer[32] = {};
@@ -86,8 +69,8 @@ inline bool read_integer(
 
         wchar_t* end = nullptr;
         errno = 0;
-        const long parsed = std::wcstol(buffer, &end, 10);
-        while (end != nullptr && std::iswspace(*end)) {
+        const long parsed = wcstol(buffer, &end, 10);
+        while (end != nullptr && iswspace(*end)) {
             ++end;
         }
 
@@ -111,10 +94,10 @@ inline bool configure_custom_difficulty(){
     int custom_x = 0;
     int custom_y = 0;
     //读入长宽
-    if (!read_integer(L"自定义棋盘", L"棋盘长度（列数）：", 1, 30, custom_x)) {
+    if (!read_integer(L"自定义棋盘", L"棋盘长度（列数）：", 5, 30, custom_x)) {
         return false;
     }
-    if (!read_integer(L"自定义棋盘", L"棋盘宽度（行数）：", 1, 20, custom_y)) {
+    if (!read_integer(L"自定义棋盘", L"棋盘宽度（行数）：", 5, 20, custom_y)) {
         return false;
     }
     //确定最大雷数不多于格数一半，然后读入
@@ -168,7 +151,7 @@ inline void difficulty_setting(){
     flushkey();
     settextcolor(BLACK);
     set_ui_font(44);
-    outtextxy(dOptionLeft, 250, L"难度选择");
+    outtextxy(dOptionLeft, 100, L"难度选择");
 
     //绘制四个难度选项
     for (int i = 0; i < 4; ++i) {
