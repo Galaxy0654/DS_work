@@ -1,3 +1,0 @@
-"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -E rm -f CMakeFiles\ccap_avx2_smoke_test.dir/objects.a
-C:\mingw64\bin\ar.exe qc CMakeFiles\ccap_avx2_smoke_test.dir/objects.a @CMakeFiles\ccap_avx2_smoke_test.dir\objects1.rsp
-C:\mingw64\bin\g++.exe -O3 -DNDEBUG -mwindows -static -static-libgcc -static-libstdc++ -Wl,--whole-archive CMakeFiles\ccap_avx2_smoke_test.dir/objects.a -Wl,--no-whole-archive -o ccap_avx2_smoke_test.exe -Wl,--out-implib,libccap_avx2_smoke_test.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\ccap_avx2_smoke_test.dir\linkLibs.rsp

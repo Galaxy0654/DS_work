@@ -1,3 +1,0 @@
-E:/DS_work/build/ege-v25.11-ucrt64-ninja/CMakeFiles/xege.dir
-E:/DS_work/build/ege-v25.11-ucrt64-ninja/CMakeFiles/edit_cache.dir
-E:/DS_work/build/ege-v25.11-ucrt64-ninja/CMakeFiles/rebuild_cache.dir

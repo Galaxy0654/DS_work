@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "EGE: Build Current File",
+      "label": "EGE: Build Project",
       "type": "shell",
       "command": "powershell.exe",
       "args": [
@@ -10,9 +10,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}\\scripts\\build-ege.ps1",
-        "-Source",
-        "${file}"
+        "${workspaceFolder}\\scripts\\build.ps1"
       ],
       "problemMatcher": "$gcc",
       "group": {
@@ -25,7 +23,7 @@
       }
     },
     {
-      "label": "EGE: Build and Run Current File",
+      "label": "EGE: Build and Run Project",
       "type": "shell",
       "command": "powershell.exe",
       "args": [
@@ -33,9 +31,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}\\scripts\\build-ege.ps1",
-        "-Source",
-        "${file}",
+        "${workspaceFolder}\\scripts\\build.ps1",
         "-Run"
       ],
       "problemMatcher": "$gcc",
