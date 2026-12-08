@@ -35,17 +35,17 @@ inline void refresh_game_state(){
     bool bomb_hit = false;
     int safe_remaining = 0;
 
-    for (int x = 0; x < board_x; ++x) {
-        for (int y = 0; y < board_y; ++y) {
+    for (int x = 0; x < board_x; x++) {
+        for (int y = 0; y < board_y; y++) {
             const Grid& grid = board[x][y];
             if (grid.flagged) {
-                ++flagged;
+                flagged++;
             }
             if (grid.is_bomb && grid.turned) {
                 bomb_hit = true;
             }
             if (!grid.is_bomb && !grid.turned) {
-                ++safe_remaining;
+                safe_remaining++;
             }
         }
     }
@@ -66,7 +66,7 @@ inline void record_cell_change(
 }
 
 inline void apply_before(const StepChanges& changes){
-    for (auto it = changes.rbegin(); it != changes.rend(); ++it) {
+    for (auto it = changes.rbegin(); it != changes.rend(); it++) {
         board[it->first.first][it->first.second] = it->second.first;
     }
 }
@@ -141,7 +141,7 @@ inline bool redo_last_action(){
 inline void restore_replay_frame(size_t frame_index){
     board = replay_initial_board;
     const size_t action_count = min(frame_index, replay_history.size());
-    for (size_t i = 0; i < action_count; ++i) {
+    for (size_t i = 0; i < action_count; i++) {
         apply_after(replay_history[i].second);
     }
     refresh_game_state();

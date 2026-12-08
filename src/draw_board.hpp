@@ -185,7 +185,7 @@ inline bool load_images(){
         load_image(bomb_image, L"grid_bomb.png") &&
         load_image(bomb_click_image, L"grid_bomb_clicked.png");
 
-    for (int i = 0; loaded && i < static_cast<int>(safe_images.size()); ++i) {
+    for (int i = 0; loaded && i < static_cast<int>(safe_images.size()); i++) {
         loaded = load_image(safe_images[i], safe_image_names[i]);
     }
 
@@ -250,8 +250,8 @@ inline void print_new_game(){
 //根据当前游戏状态绘制所有方格
 inline void render_cells(){
     //刷新棋盘，揭晓所有格子
-    for (int i = 0; i < board_x; ++i) {
-        for (int j = 0; j < board_y; ++j) {
+    for (int i = 0; i < board_x; i++) {
+        for (int j = 0; j < board_y; j++) {
             const Grid& grid = board[i][j];
 
             if (game_status == 2 && grid.is_bomb) {
@@ -301,8 +301,7 @@ inline void render_game_controls(bool can_undo, bool can_redo){
 }
 
 //重绘完整游戏界面
-inline void render_game_screen(bool can_undo, bool can_redo)
-{
+inline void render_game_screen(bool can_undo, bool can_redo){
     cleardevice();
     render_cells();
 
@@ -361,30 +360,28 @@ inline void render_replay_screen(
     print_button(kExitReplayLeft, kExitReplayRight, L"退出", true);
 }
 
-//短暂高亮智能提示选中的方格
-inline void highlight_cell(int x, int y)
-{
+//短暂高亮提示选中的方格
+inline void highlight_cell(int x, int y){
     if (x < 0 || x >= board_x || y < 0 || y >= board_y) {
         return;
     }
 
-    setcolor(YELLOW);
-    rectangle(
+    setfillcolor(GREEN);
+    bar(
         board[x][y].x,
         board[x][y].y,
         board[x][y].x + grid_x - 1,
         board[x][y].y + grid_y - 1);
-    delay_ms(1200);
+    delay_ms(600);
 }
 
 //绘制初始的棋盘
-inline void draw_board()
-{
+inline void draw_board(){
     //初始化棋盘
     board.assign(board_x, vector<Grid>(board_y));
     const int board_left = (window_width - board_x * grid_x) / 2;
-    for (int i = 0; i < board_x; ++i) {
-        for (int j = 0; j < board_y; ++j) {
+    for (int i = 0; i < board_x; i++) {
+        for (int j = 0; j < board_y; j++) {
             board[i][j].x = board_left + i * grid_x;
             board[i][j].y = j * grid_y;
         }

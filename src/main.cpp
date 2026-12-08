@@ -58,7 +58,7 @@ bool set_flag(int x, int y, StepChanges& changes)
     if (board[x][y].flagged) {  //已插旗，则取消
         const Grid before = board[x][y];
         board[x][y].flagged = false;
-        ++available_flag;
+        available_flag++;
         record_cell_change(changes, x, y, before, board[x][y]);
         return true;
     }

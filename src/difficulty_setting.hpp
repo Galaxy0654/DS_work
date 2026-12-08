@@ -71,7 +71,7 @@ inline bool read_integer(
         errno = 0;
         const long parsed = wcstol(buffer, &end, 10);
         while (end != nullptr && iswspace(*end)) {
-            ++end;
+            end++;
         }
 
         if (end != buffer && end != nullptr && *end == L'\0' &&
@@ -153,7 +153,7 @@ inline void difficulty_setting(){
     outtextxy(dOptionLeft, 100, L"难度选择");
 
     //绘制四个难度选项
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 4; i++) {
         const int top = option_top(i);
 
         setfillcolor(EGERGB(192,192,192));
@@ -172,7 +172,7 @@ inline void difficulty_setting(){
         if (mousemsg()) {
             const mouse_msg message = getmouse();   //记录鼠标信息
             hovered = -1;
-            for (int i = 0; i < 4; ++i) {       //判断难度选项框
+            for (int i = 0; i < 4; i++) {       //判断难度选项框
                 const int top = option_top(i);
                 if (point_in_rect(
                         message.x,

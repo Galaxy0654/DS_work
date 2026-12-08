@@ -12,9 +12,23 @@ void render_current_game();
 inline constexpr int kDx[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
 inline constexpr int kDy[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 
+//判断一个未翻开格是否至少与一个已翻开格相邻
+inline bool has_turned_neighbor(int x, int y){
+    for (int direction = 0; direction < 8; ++direction) {
+        const int nx = x + kDx[direction];
+        const int ny = y + kDy[direction];
+        if (nx >= 0 && nx < board_x &&
+            ny >= 0 && ny < board_y &&
+            board[nx][ny].turned) {
+            return true;
+        }
+    }
+    return false;
+}
+
 inline optional<pair<int, int>> deterministic_safe_hint(){
-    for (int x = 0; x < board_x; ++x) {
-        for (int y = 0; y < board_y; ++y) {
+    for (int x = 0; x < board_x; x++) {
+        for (int y = 0; y < board_y; y++) {
             const Grid& grid = board[x][y];
             if (!grid.turned || grid.is_bomb || grid.surrounding_bombs == 0) {
                 continue;
@@ -22,7 +36,7 @@ inline optional<pair<int, int>> deterministic_safe_hint(){
 
             int flags = 0;
             vector<pair<int, int>> candidates;
-            for (int direction = 0; direction < 8; ++direction) {
+            for (int direction = 0; direction < 8; direction++) {
                 const int nx = x + kDx[direction];
                 const int ny = y + kDy[direction];
                 if (nx < 0 || nx >= board_x || ny < 0 || ny >= board_y) {
@@ -31,7 +45,7 @@ inline optional<pair<int, int>> deterministic_safe_hint(){
 
                 const Grid& neighbor = board[nx][ny];
                 if (neighbor.flagged) {
-                    ++flags;
+                    flags++;
                 } else if (!neighbor.turned) {
                     candidates.push_back({nx, ny});
                 }
@@ -60,15 +74,27 @@ inline optional<pair<int, int>> find_safe_hint(){
         return deduced;
     }
 
-    vector<pair<int, int>> candidates;
-    for (int x = 0; x < board_x; ++x) {
-        for (int y = 0; y < board_y; ++y) {
+    //优先收集与已翻开区域相邻的安全格
+    vector<pair<int, int>> adjacent_candidates;
+    vector<pair<int, int>> separated_candidates;
+    for (int x = 0; x < board_x; x++) {
+        for (int y = 0; y < board_y; y++) {
             const Grid& grid = board[x][y];
             if (!grid.turned && !grid.flagged && !grid.is_bomb) {
-                candidates.push_back({x, y});
+                if (has_turned_neighbor(x, y)) {
+                    adjacent_candidates.push_back({x, y});
+                } else {
+                    separated_candidates.push_back({x, y});
+                }
             }
         }
     }
+
+    //没有相邻安全格时，才提示与已翻开区域相隔的安全格
+    const vector<pair<int, int>>& candidates =
+        !adjacent_candidates.empty()
+            ? adjacent_candidates
+            : separated_candidates;
     if (candidates.empty()) {
         return nullopt;
     }
