@@ -17,6 +17,11 @@ function Find-Gxx {
         return (Resolve-Path -LiteralPath $Requested).Path
     }
 
+    $bundled = Join-Path $projectRoot "tools\mingw64\bin\g++.exe"
+    if (Test-Path -LiteralPath $bundled -PathType Leaf) {
+        return $bundled
+    }
+
     $command = Get-Command "g++" -ErrorAction SilentlyContinue
     if ($command) {
         return $command.Source
@@ -25,8 +30,7 @@ function Find-Gxx {
     $candidates = @(
         "C:\msys64\ucrt64\bin\g++.exe",
         "C:\msys64\mingw64\bin\g++.exe",
-        "C:\mingw64\bin\g++.exe",
-        (Join-Path $projectRoot "tools\mingw64\bin\g++.exe")
+        "C:\mingw64\bin\g++.exe"
     )
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {

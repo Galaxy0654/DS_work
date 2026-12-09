@@ -52,6 +52,7 @@
 ## 编译与验证
 
 - 运行 `build.bat`：重新编译随包的 EGE 核心源码和游戏程序。
+- 构建优先使用 `tools/mingw64` 中的便携 GCC 16.2.0，无需外部编译器。
 - 输出 `build\bin\main.exe`，图标复制到 `build\bin\assets\icons`。
 - 主程序验证：难度选择、首次泛洪、提示、撤销/重做和回放界面。
 - 运行 `scripts\package.ps1` 可生成只包含源码、资源和必要构建文件的压缩包。

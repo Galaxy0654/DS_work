@@ -23,14 +23,46 @@ $items = @(
     "src",
     "assets",
     "vendor",
+    "tools\mingw64",
     "scripts",
     ".vscode"
-) | ForEach-Object { Join-Path $projectRoot $_ }
+)
 
-$missing = $items | Where-Object { -not (Test-Path -LiteralPath $_) }
+$missing = $items | Where-Object {
+    -not (Test-Path -LiteralPath (Join-Path $projectRoot $_))
+}
 if ($missing) {
     throw "Missing distribution items: $($missing -join ', ')"
 }
 
-Compress-Archive -LiteralPath $items -DestinationPath $Output -Force
+$stagingRoot = Join-Path $projectRoot "build\package\MinesweeperCourseProject"
+if (Test-Path -LiteralPath (Split-Path -Parent $stagingRoot)) {
+    $resolved = (Resolve-Path -LiteralPath (Split-Path -Parent $stagingRoot)).Path
+    if (-not $resolved.StartsWith(
+            (Join-Path $projectRoot "build"),
+            [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Unsafe staging path: $resolved"
+    }
+    Remove-Item -LiteralPath $resolved -Recurse -Force
+}
+New-Item -ItemType Directory -Path $stagingRoot -Force | Out-Null
+
+foreach ($relativePath in $items) {
+    $source = Join-Path $projectRoot $relativePath
+    $destination = Join-Path $stagingRoot $relativePath
+    $parent = Split-Path -Parent $destination
+    New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    Copy-Item -LiteralPath $source -Destination $destination -Recurse -Force
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (Test-Path -LiteralPath $Output) {
+    Remove-Item -LiteralPath $Output -Force
+}
+[System.IO.Compression.ZipFile]::CreateFromDirectory(
+    $stagingRoot,
+    $Output,
+    [System.IO.Compression.CompressionLevel]::Optimal,
+    $false)
+
 Write-Host "Package created: $Output"

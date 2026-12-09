@@ -6,34 +6,39 @@
 src/             游戏核心代码
 assets/icons/    运行图标
 vendor/ege/      精简后的 EGE 25.11 头文件与源码
+tools/mingw64/   随包便携 MinGW-w64 工具链
 scripts/         构建和打包脚本
 build.bat        一键编译入口
 CMakeLists.txt   可选的 CMake 构建配置
 ```
 
-项目不依赖旧的 `libgraphics.a`。每次编译都会使用目标电脑上的 MinGW-w64 重新编译随包的 EGE 核心源码，因此不会受到原开发机编译器 ABI 的影响。
+## 便携工具链
 
-## 编译要求
+项目已经包含 WinLibs 便携版：
 
-- Windows 10/11 64 位。
-- 64 位 MinGW-w64，GCC 支持 C++17。
-- `g++` 位于 `PATH`，或位于以下常见目录：
-  - `C:\msys64\ucrt64\bin`
-  - `C:\msys64\mingw64\bin`
-  - `C:\mingw64\bin`
-  - `tools\mingw64\bin`
+- GCC 16.2.0
+- MinGW-w64 14.0.0 UCRT
+- GNU Binutils
+- CMake 4.4.2
+- Ninja 1.13.2
 
-如果希望完全免安装编译器，可把便携版 MinGW-w64 放到项目的 `tools\mingw64`，构建脚本会自动识别。
+构建脚本会优先使用 `tools\mingw64\bin\g++.exe`，不需要目标电脑安装 MSYS2、Visual Studio 或配置 MinGW 环境变量。
 
 ## 一键编译
 
-双击：
+在全新的 Windows 10/11 64 位系统中，双击：
 
 ```text
 build.bat
 ```
 
-或执行：
+脚本将：
+
+1. 使用项目内 GCC 编译随包的 EGE 核心源码。
+2. 生成 `build\bin\main.exe`。
+3. 把图标复制到 `build\bin\assets\icons`。
+
+也可以运行：
 
 ```powershell
 .\scripts\build.ps1
@@ -45,20 +50,17 @@ build.bat
 .\scripts\build.ps1 -Run
 ```
 
-输出：
-
-```text
-build\bin\main.exe
-build\bin\assets\icons
-```
-
-`main.exe` 已静态链接 GCC 和 C++ 运行库，不需要额外复制 MinGW DLL。
+程序已静态链接 GCC 和 C++ 运行库，只依赖 Windows 系统 DLL。
 
 ## 可选 CMake 构建
 
+使用项目自带工具链：
+
 ```powershell
-cmake -S . -B build\cmake -G "Ninja"
-cmake --build build\cmake
+.\tools\mingw64\bin\cmake.exe -S . -B build\cmake -G Ninja `
+  -DCMAKE_MAKE_PROGRAM="$PWD\tools\mingw64\bin\ninja.exe" `
+  -DCMAKE_CXX_COMPILER="$PWD\tools\mingw64\bin\g++.exe"
+.\tools\mingw64\bin\cmake.exe --build build\cmake
 ```
 
 ## 打包源码
@@ -67,8 +69,15 @@ cmake --build build\cmake
 .\scripts\package.ps1
 ```
 
-生成 `build\MinesweeperCourseProject.zip`，只包含源码、资源、EGE 必要源码和构建脚本，不包含本机构建缓存或字体副本。
+生成 `build\MinesweeperCourseProject.zip`。压缩包包含：
+
+- 游戏源码与图标
+- 精简 EGE 源码
+- 便携 MinGW-w64 工具链
+- 构建、CMake 和 VS Code 配置
+
+下载得到的原始工具链压缩包位于 `tools\downloads`，不会进入最终分发包。
 
 ## 字体
 
-界面优先使用“Source Han Sans SC”。目标电脑未安装该字体时会由 Windows 自动回退到系统字体，不影响编译和运行。
+界面优先使用“Source Han Sans SC”。目标电脑未安装该字体时，Windows 会自动回退到系统字体，不影响编译和运行。
